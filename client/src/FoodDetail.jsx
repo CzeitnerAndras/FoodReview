@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "axios";
+import trashIcon from "./assets/trash.png";
 
 export default function FoodDetail() {
   const { id } = useParams();
@@ -41,6 +42,17 @@ export default function FoodDetail() {
       betoltes(); 
     } catch (err) {
       alert("Hiba történt mentéskor.");
+    }
+  };
+
+  const kommentTorles = async (reviewId) => {
+    if (confirm("Biztos törlöd ezt a véleményt?")) {
+      try {
+        await axios.delete("http://localhost:5000/api/reviews/" + reviewId);
+        betoltes();
+      } catch (e) {
+        alert("Nem sikerült törölni.");
+      }
     }
   };
 
@@ -119,6 +131,12 @@ export default function FoodDetail() {
                     <div style={{ color: 'gold' }}>
                         {'★'.repeat(item.rating)}
                     </div>
+                    <img
+                      src={trashIcon}
+                      alt="Törlés"
+                      className="kuka-ikon"
+                      onClick={() => kommentTorles(item._id)}
+                    />
                 </div>
                 <p style={{ color: '#ddd', margin: '5px 0' }}>{item.comment}</p>
                 <small style={{ color: '#666' }}>

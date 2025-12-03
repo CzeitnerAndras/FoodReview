@@ -182,6 +182,35 @@ app.delete("/api/foods/:id", async (req, res) => {
     }
 });
 
+app.delete("/api/reviews/:id", async (req, res) => {
+    try {
+        const revId = req.params.id;
+        const deletedRev = await ReviewModel.findByIdAndDelete(revId);
+
+        if (deletedRev) {
+            const foodId = deletedRev.foodId;
+            const allRevs = await ReviewModel.find({ foodId });
+            
+            let sum = 0;
+            if (allRevs.length > 0) {
+                for (let r of allRevs) {
+                    sum += r.rating;
+                }
+                const avg = sum / allRevs.length;
+                await FoodModel.findByIdAndUpdate(foodId, { averageRating: avg });
+            } else {
+                await FoodModel.findByIdAndUpdate(foodId, { averageRating: 0 });
+            }
+        }
+
+        res.json({ message: "Komment törölve" });
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Hiba törléskor" });
+    }
+});
+
 app.listen(5000, () => {
     console.log("Szerver elindult!");
 });
